@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Jan Lönnqvist · The Art of Less · MOEBE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --black: #1a1a1a;
+            --white: #fafafa;
+            --grey: #888;
+            --light: #e8e8e8;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y proximity;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--white);
+            color: var(--black);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Minimal cursor */
+        .cursor {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            background: var(--black);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.2s;
+            mix-blend-mode: difference;
+        }
+        .cursor.expand {
+            transform: scale(6);
+            background: var(--white);
+        }
+
+        /* Progress line - vertical */
+        .progress-line {
+            position: fixed;
+            left: 40px;
+            top: 0;
+            width: 1px;
+            height: 0;
+            background: var(--black);
+            z-index: 1000;
+        }
+
+        /* Chapter indicator */
+        .chapter-indicator {
+            position: fixed;
+            left: 30px;
+            bottom: 40px;
+            writing-mode: vertical-rl;
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            color: var(--grey);
+            z-index: 1000;
+        }
+
+        /* Navigation dots */
+        .nav-dots {
+            position: fixed;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 1000;
+        }
+        .nav-dot {
+            width: 6px;
+            height: 6px;
+            border: 1px solid var(--grey);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .nav-dot.active {
+            background: var(--black);
+            border-color: var(--black);
+        }
+
+        /* Sections */
+        section {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            scroll-snap-align: start;
+        }
+
+        /* ========== PROLOGUE ========== */
+        .prologue {
+            background: var(--black);
+            color: var(--white);
+            overflow: hidden;
+        }
+        .noise-layer {
+            position: absolute;
+            inset: 0;
+            opacity: 0.15;
+            background-image:
+                repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px);
+            transition: opacity 1s;
+        }
+        .prologue-content {
+            text-align: center;
+            z-index: 1;
+        }
+        .prologue-pre {
+            font-size: 10px;
+            letter-spacing: 0.5em;
+            color: var(--grey);
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .prologue-title {
+            font-size: clamp(48px, 10vw, 120px);
+            font-weight: 300;
+            letter-spacing: -0.03em;
+            line-height: 1;
+            opacity: 0;
+        }
+        .prologue-title span {
+            display: inline-block;
+            transform: translateY(100px);
+            opacity: 0;
+        }
+        .prologue-sub {
+            font-size: 16px;
+            font-weight: 300;
+            margin-top: 40px;
+            opacity: 0;
+            color: var(--grey);
+        }
+        .scroll-hint {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            letter-spacing: 0.4em;
+            color: var(--grey);
+            opacity: 0;
+        }
+        .scroll-hint::after {
+            content: '';
+            display: block;
+            width: 1px;
+            height: 40px;
+            background: var(--grey);
+            margin: 15px auto 0;
+            animation: scrollPulse 2s infinite;
+        }
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 0.3; transform: scaleY(0.5); }
+            50% { opacity: 1; transform: scaleY(1); }
+        }
+
+        /* ========== CHAPTER: THE NOISE ========== */
+        .chapter-noise {
+            background: var(--white);
+            position: relative;
+        }
+        .floating-words {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            opacity: 0.06;
+            font-size: 14px;
+            font-weight: 300;
+        }
+        .floating-word {
+            position: absolute;
+            white-space: nowrap;
+            animation: float 20s linear infinite;
+        }
+        @keyframes float {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100vw); }
+        }
+        .chapter-content {
+            max-width: 700px;
+            padding: 0 40px;
+            position: relative;
+            z-index: 1;
+        }
+        .chapter-num {
+            font-size: 11px;
+            letter-spacing: 0.4em;
+            color: var(--grey);
+            margin-bottom: 30px;
+        }
+        .chapter-title {
+            font-size: clamp(36px, 6vw, 64px);
+            font-weight: 300;
+            line-height: 1.2;
+            margin-bottom: 40px;
+        }
+        .chapter-text {
+            font-size: 17px;
+            font-weight: 300;
+            line-height: 2;
+            color: #555;
+        }
+        .chapter-text .reveal-line {
+            display: block;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .chapter-text .reveal-line.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ========== CHAPTER: THE SEARCH ========== */
+        .chapter-search {
+            background: var(--light);
+        }
+        .search-visual {
+            position: absolute;
+            right: 10%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 300px;
+            height: 300px;
+            opacity: 0.1;
+        }
+        .search-circle {
+            position: absolute;
+            border: 1px solid var(--black);
+            border-radius: 50%;
+            animation: searchPulse 4s ease-in-out infinite;
+        }
+        @keyframes searchPulse {
+            0%, 100% { transform: scale(1); opacity: 0.3; }
+            50% { transform: scale(1.1); opacity: 0.1; }
+        }
+
+        /* ========== CHAPTER: THE EDIT ========== */
+        .chapter-edit {
+            background: var(--white);
+        }
+        .strikethrough-list {
+            list-style: none;
+            margin-top: 50px;
+        }
+        .strikethrough-list li {
+            font-size: 24px;
+            font-weight: 300;
+            margin-bottom: 20px;
+            position: relative;
+            color: var(--grey);
+            transition: all 0.5s;
+        }
+        .strikethrough-list li::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 0;
+            height: 1px;
+            background: var(--black);
+            transition: width 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .strikethrough-list li.struck::after {
+            width: 100%;
+        }
+        .strikethrough-list li.kept {
+            color: var(--black);
+            font-weight: 400;
+        }
+
+        /* ========== CHAPTER: THE ESSENTIAL ========== */
+        .chapter-essential {
+            background: var(--white);
+        }
+        .essential-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 60px;
+            margin-top: 60px;
+        }
+        .essential-item {
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .essential-item.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .essential-num {
+            font-size: 48px;
+            font-weight: 300;
+            line-height: 1;
+            margin-bottom: 15px;
+        }
+        .essential-label {
+            font-size: 11px;
+            letter-spacing: 0.3em;
+            color: var(--grey);
+        }
+
+        /* ========== CHAPTER: MOEBE ========== */
+        .chapter-moebe {
+            background: var(--black);
+            color: var(--white);
+        }
+        .moebe-quote {
+            font-size: clamp(24px, 4vw, 42px);
+            font-weight: 300;
+            line-height: 1.6;
+            max-width: 800px;
+            text-align: center;
+            padding: 0 40px;
+        }
+        .moebe-quote .word {
+            display: inline-block;
+            opacity: 0.1;
+            transition: opacity 0.5s;
+        }
+        .moebe-quote .word.lit {
+            opacity: 1;
+        }
+        .moebe-source {
+            margin-top: 40px;
+            font-size: 11px;
+            letter-spacing: 0.3em;
+            color: var(--grey);
+            opacity: 0;
+            transition: opacity 0.8s;
+        }
+        .moebe-source.visible {
+            opacity: 1;
+        }
+
+        /* ========== CHAPTER: THE FIT ========== */
+        .chapter-fit {
+            background: var(--white);
+        }
+        .fit-comparison {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 60px;
+            align-items: start;
+            margin-top: 60px;
+        }
+        .fit-col {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .fit-col.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .fit-col h3 {
+            font-size: 11px;
+            letter-spacing: 0.3em;
+            color: var(--grey);
+            margin-bottom: 30px;
+        }
+        .fit-col p {
+            font-size: 15px;
+            line-height: 2;
+            font-weight: 300;
+        }
+        .fit-divider {
+            width: 1px;
+            height: 200px;
+            background: var(--light);
+        }
+        .fit-equals {
+            font-size: 48px;
+            font-weight: 200;
+            color: var(--light);
+            margin-top: 60px;
+        }
+
+        /* ========== EXPERIENCE TIMELINE ========== */
+        .chapter-experience {
+            background: var(--light);
+            padding: 15vh 0;
+        }
+        .exp-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            max-width: 600px;
+            margin: 60px auto 0;
+        }
+        .exp-item {
+            display: grid;
+            grid-template-columns: 80px 1fr;
+            gap: 30px;
+            padding: 30px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .exp-item.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        .exp-item:last-child {
+            border-bottom: none;
+        }
+        .exp-year {
+            font-size: 12px;
+            color: var(--grey);
+            padding-top: 5px;
+        }
+        .exp-details h4 {
+            font-size: 20px;
+            font-weight: 400;
+            margin-bottom: 5px;
+        }
+        .exp-details span {
+            font-size: 13px;
+            color: var(--grey);
+        }
+
+        /* ========== CONTACT ========== */
+        .chapter-contact {
+            background: var(--white);
+            text-align: center;
+        }
+        .contact-content {
+            max-width: 500px;
+        }
+        .contact-pre {
+            font-size: 10px;
+            letter-spacing: 0.5em;
+            color: var(--grey);
+            margin-bottom: 30px;
+        }
+        .contact-title {
+            font-size: clamp(36px, 6vw, 56px);
+            font-weight: 300;
+            line-height: 1.2;
+            margin-bottom: 30px;
+        }
+        .contact-text {
+            font-size: 16px;
+            line-height: 1.9;
+            color: #555;
+            margin-bottom: 50px;
+        }
+        .contact-btn {
+            display: inline-block;
+            font-size: 11px;
+            letter-spacing: 0.3em;
+            padding: 18px 50px;
+            border: 1px solid var(--black);
+            color: var(--black);
+            text-decoration: none;
+            transition: all 0.4s;
+        }
+        .contact-btn:hover {
+            background: var(--black);
+            color: var(--white);
+        }
+        .contact-links {
+            margin-top: 60px;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+        }
+        .contact-links a {
+            font-size: 12px;
+            color: var(--grey);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .contact-links a:hover {
+            color: var(--black);
+        }
+
+        /* Portfolio highlight */
+        .portfolio-highlight {
+            margin-top: 80px;
+        }
+        .portfolio-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 30px;
+            border: 1px solid var(--light);
+            text-decoration: none;
+            color: var(--black);
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+        .portfolio-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 0;
+            background: var(--black);
+            animation: lineGrow 2s ease-in-out infinite;
+        }
+        @keyframes lineGrow {
+            0%, 100% { height: 0; top: 0; }
+            40% { height: 100%; top: 0; }
+            60% { height: 100%; top: 0; }
+            100% { height: 0; top: 100%; }
+        }
+        .portfolio-box:hover {
+            border-color: var(--black);
+        }
+        .portfolio-box:hover::before {
+            animation: none;
+            height: 100%;
+        }
+        .portfolio-icon {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--grey);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s;
+        }
+        .portfolio-box:hover .portfolio-icon {
+            border-color: var(--black);
+            background: var(--black);
+            color: var(--white);
+        }
+        .portfolio-icon svg {
+            width: 14px;
+            height: 14px;
+        }
+        .portfolio-text {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .portfolio-label {
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            color: var(--grey);
+        }
+        .portfolio-title {
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px;
+            text-align: center;
+            font-size: 11px;
+            color: var(--grey);
+            letter-spacing: 0.1em;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body { cursor: auto; }
+            .cursor { display: none; }
+            .progress-line { left: 20px; }
+            .chapter-indicator { left: 10px; bottom: 20px; }
+            .nav-dots { right: 20px; }
+            .essential-grid { grid-template-columns: 1fr; gap: 40px; }
+            .fit-comparison { grid-template-columns: 1fr; }
+            .fit-divider { width: 100%; height: 1px; }
+            .exp-item { grid-template-columns: 1fr; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="progress-line" id="progressLine"></div>
+<div class="chapter-indicator" id="chapterIndicator">PROLOGUE</div>
+
+<nav class="nav-dots">
+    <div class="nav-dot active" data-section="0"></div>
+    <div class="nav-dot" data-section="1"></div>
+    <div class="nav-dot" data-section="2"></div>
+    <div class="nav-dot" data-section="3"></div>
+    <div class="nav-dot" data-section="4"></div>
+    <div class="nav-dot" data-section="5"></div>
+    <div class="nav-dot" data-section="6"></div>
+    <div class="nav-dot" data-section="7"></div>
+</nav>
+
+<!-- PROLOGUE -->
+<section class="prologue" data-chapter="PROLOGUE">
+    <div class="noise-layer" id="noiseLayer"></div>
+    <div class="prologue-content">
+        <p class="prologue-pre">A STORY IN SEVEN CHAPTERS</p>
+        <h1 class="prologue-title">
+            <span>The</span> <span>Art</span> <span>of</span> <span>Less</span>
+        </h1>
+        <p class="prologue-sub">Jan Lönnqvist · Graphic Designer · Content Designer</p>
+    </div>
+    <div class="scroll-hint">SCROLL</div>
+</section>
+
+<!-- CHAPTER 1: THE NOISE -->
+<section class="chapter-noise" data-chapter="01 · THE NOISE">
+    <div class="floating-words" id="floatingWords"></div>
+    <div class="chapter-content">
+        <p class="chapter-num">CHAPTER ONE</p>
+        <h2 class="chapter-title">The Noise</h2>
+        <p class="chapter-text">
+            <span class="reveal-line">Twelve years in design.</span>
+            <span class="reveal-line">Hundreds of projects.</span>
+            <span class="reveal-line">Thousands of iterations.</span>
+            <span class="reveal-line">Brands shouting louder, faster, more.</span>
+            <span class="reveal-line">Until the question emerged:</span>
+            <span class="reveal-line" style="margin-top: 20px; font-style: italic;">What if the answer was less?</span>
+        </p>
+    </div>
+</section>
+
+<!-- CHAPTER 2: THE SEARCH -->
+<section class="chapter-search" data-chapter="02 · THE SEARCH">
+    <div class="search-visual">
+        <div class="search-circle" style="width: 100%; height: 100%;"></div>
+        <div class="search-circle" style="width: 70%; height: 70%; top: 15%; left: 15%;"></div>
+        <div class="search-circle" style="width: 40%; height: 40%; top: 30%; left: 30%;"></div>
+    </div>
+    <div class="chapter-content">
+        <p class="chapter-num">CHAPTER TWO</p>
+        <h2 class="chapter-title">The Search</h2>
+        <p class="chapter-text">
+            <span class="reveal-line">IKEA taught me systems.</span>
+            <span class="reveal-line">Rituals taught me craft.</span>
+            <span class="reveal-line">GLS taught me scale.</span>
+            <span class="reveal-line">Agency work taught me speed.</span>
+            <span class="reveal-line">But I was searching for something else:</span>
+            <span class="reveal-line" style="margin-top: 20px; font-style: italic;">The essential.</span>
+        </p>
+    </div>
+</section>
+
+<!-- CHAPTER 3: THE EDIT -->
+<section class="chapter-edit" data-chapter="03 · THE EDIT">
+    <div class="chapter-content">
+        <p class="chapter-num">CHAPTER THREE</p>
+        <h2 class="chapter-title">The Edit</h2>
+        <p class="chapter-text">
+            <span class="reveal-line">Good design is obvious.</span>
+            <span class="reveal-line">Great design is transparent.</span>
+        </p>
+        <ul class="strikethrough-list" id="strikeList">
+            <li>Unnecessary decoration</li>
+            <li>Visual clutter</li>
+            <li>Complexity for its own sake</li>
+            <li class="kept">Clarity</li>
+            <li class="kept">Function</li>
+            <li class="kept">Honesty</li>
+        </ul>
+    </div>
+</section>
+
+<!-- CHAPTER 4: THE ESSENTIAL -->
+<section class="chapter-essential" data-chapter="04 · THE ESSENTIAL">
+    <div class="chapter-content" style="max-width: 900px;">
+        <p class="chapter-num">CHAPTER FOUR</p>
+        <h2 class="chapter-title">The Essential</h2>
+        <p class="chapter-text">
+            <span class="reveal-line">What remains when you remove everything unnecessary?</span>
+        </p>
+        <div class="essential-grid">
+            <div class="essential-item">
+                <div class="essential-num">12+</div>
+                <div class="essential-label">YEARS</div>
+            </div>
+            <div class="essential-item">
+                <div class="essential-num">40+</div>
+                <div class="essential-label">MARKETS</div>
+            </div>
+            <div class="essential-item">
+                <div class="essential-num">1</div>
+                <div class="essential-label">PHILOSOPHY</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CHAPTER 5: MOEBE -->
+<section class="chapter-moebe" data-chapter="05 · MOEBE">
+    <div class="chapter-content" style="max-width: none;">
+        <p class="moebe-quote" id="moebeQuote">
+            <span class="word">"Maybe</span>
+            <span class="word">what</span>
+            <span class="word">we</span>
+            <span class="word">really</span>
+            <span class="word">need</span>
+            <span class="word">is</span>
+            <span class="word">less:</span>
+            <span class="word">less</span>
+            <span class="word">noise,</span>
+            <span class="word">less</span>
+            <span class="word">clutter,</span>
+            <span class="word">less</span>
+            <span class="word">waste."</span>
+        </p>
+        <p class="moebe-source" id="moebeSource">— ANDERS THAMS, MOEBE FOUNDER</p>
+    </div>
+</section>
+
+<!-- CHAPTER 6: THE FIT -->
+<section class="chapter-fit" data-chapter="06 · THE FIT">
+    <div class="chapter-content" style="max-width: 900px;">
+        <p class="chapter-num">CHAPTER SIX</p>
+        <h2 class="chapter-title">The Fit</h2>
+        <div class="fit-comparison">
+            <div class="fit-col" id="fitMoebe">
+                <h3>MOEBE SEEKS</h3>
+                <p>Visual storytelling that embodies simplicity. Content that communicates clearly. Design that removes the unnecessary.</p>
+            </div>
+            <div class="fit-divider"></div>
+            <div class="fit-col" id="fitJan">
+                <h3>I BRING</h3>
+                <p>12 years distilling complexity into clarity. Global brand experience. A philosophy aligned with doing more with less.</p>
+            </div>
+        </div>
+        <div class="fit-equals">=</div>
+    </div>
+</section>
+
+<!-- CHAPTER 7: EXPERIENCE -->
+<section class="chapter-experience" data-chapter="07 · EXPERIENCE">
+    <div class="chapter-content" style="max-width: 700px;">
+        <p class="chapter-num">CHAPTER SEVEN</p>
+        <h2 class="chapter-title">The Journey</h2>
+        <div class="exp-timeline">
+            <div class="exp-item">
+                <div class="exp-year">2024 —</div>
+                <div class="exp-details">
+                    <h4>GLS Group</h4>
+                    <span>Group Graphic Designer · 12+ European markets</span>
+                </div>
+            </div>
+            <div class="exp-item">
+                <div class="exp-year">2022 — 24</div>
+                <div class="exp-details">
+                    <h4>Rituals</h4>
+                    <span>Visual Specialist · 40+ global markets</span>
+                </div>
+            </div>
+            <div class="exp-item">
+                <div class="exp-year">2019 — 20</div>
+                <div class="exp-details">
+                    <h4>IKEA</h4>
+                    <span>Graphic Artist</span>
+                </div>
+            </div>
+            <div class="exp-item">
+                <div class="exp-year">2019</div>
+                <div class="exp-details">
+                    <h4>Valve Agency</h4>
+                    <span>Art Director · Helsinki</span>
+                </div>
+            </div>
+            <div class="exp-item">
+                <div class="exp-year">2013 — 19</div>
+                <div class="exp-details">
+                    <h4>Foundation Years</h4>
+                    <span>Graphic Design · DTP · Print · Editorial</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section class="chapter-contact" data-chapter="EPILOGUE">
+    <div class="contact-content">
+        <p class="contact-pre">EPILOGUE</p>
+        <h2 class="contact-title">Let's make<br>less, better.</h2>
+        <p class="contact-text">Ready to bring 12 years of refined simplicity to MOEBE's visual storytelling.</p>
+        <a href="mailto:jan.lonnqvist@windowslive.com" class="contact-btn">START CONVERSATION</a>
+
+        <div class="portfolio-highlight">
+            <a href="https://definitelynotjan.github.io/Portfolio/" target="_blank" class="portfolio-box">
+                <div class="portfolio-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M7 17L17 7M17 7H7M17 7V17"/>
+                    </svg>
+                </div>
+                <div class="portfolio-text">
+                    <span class="portfolio-label">SELECTED WORK</span>
+                    <span class="portfolio-title">View Portfolio</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="contact-links">
+            <a href="mailto:jan.lonnqvist@windowslive.com">jan.lonnqvist@windowslive.com</a>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <p>JAN LÖNNQVIST · 2026</p>
+</footer>
+
+<script>
+// Disable right-click
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// Elements
+const cursor = document.getElementById('cursor');
+const progressLine = document.getElementById('progressLine');
+const chapterIndicator = document.getElementById('chapterIndicator');
+const noiseLayer = document.getElementById('noiseLayer');
+const sections = document.querySelectorAll('section');
+const navDots = document.querySelectorAll('.nav-dot');
+
+// State
+let scrollY = 0;
+let mouseX = 0, mouseY = 0;
+const H = window.innerHeight;
+
+// Cursor
+document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    cursor.style.left = mouseX - 4 + 'px';
+    cursor.style.top = mouseY - 4 + 'px';
+});
+
+document.querySelectorAll('a, button, .nav-dot').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+});
+
+// Floating words for noise chapter
+const floatingWords = document.getElementById('floatingWords');
+const buzzwords = ['BOLD', 'DISRUPTIVE', 'SYNERGY', 'LEVERAGE', 'PARADIGM', 'INNOVATIVE', 'DYNAMIC', 'OPTIMIZE', 'ENGAGE', 'VIRAL', 'GROWTH', 'SCALABLE', 'PIVOT', 'IDEATE', 'EMPOWER'];
+for (let i = 0; i < 30; i++) {
+    const word = document.createElement('div');
+    word.className = 'floating-word';
+    word.textContent = buzzwords[Math.floor(Math.random() * buzzwords.length)];
+    word.style.top = Math.random() * 100 + '%';
+    word.style.animationDelay = -Math.random() * 20 + 's';
+    word.style.animationDuration = 15 + Math.random() * 10 + 's';
+    floatingWords.appendChild(word);
+}
+
+// Prologue animation
+function animatePrologue() {
+    const pre = document.querySelector('.prologue-pre');
+    const titleSpans = document.querySelectorAll('.prologue-title span');
+    const sub = document.querySelector('.prologue-sub');
+    const hint = document.querySelector('.scroll-hint');
+
+    setTimeout(() => {
+        pre.style.transition = 'all 1s';
+        pre.style.opacity = '1';
+        pre.style.transform = 'translateY(0)';
+    }, 500);
+
+    titleSpans.forEach((span, i) => {
+        setTimeout(() => {
+            span.style.transition = 'all 1.2s cubic-bezier(0.23, 1, 0.32, 1)';
+            span.style.transform = 'translateY(0)';
+            span.style.opacity = '1';
+        }, 800 + i * 150);
+    });
+
+    setTimeout(() => {
+        sub.style.transition = 'opacity 1s';
+        sub.style.opacity = '1';
+    }, 1600);
+
+    setTimeout(() => {
+        hint.style.transition = 'opacity 1s';
+        hint.style.opacity = '1';
+    }, 2200);
+}
+
+// Progress and chapter updates
+function updateProgress() {
+    const total = document.body.scrollHeight - H;
+    const progress = scrollY / total;
+    progressLine.style.height = progress * 100 + 'vh';
+}
+
+function updateChapter() {
+    let current = 0;
+    sections.forEach((s, i) => {
+        if (s.getBoundingClientRect().top <= H / 2) current = i;
+    });
+
+    const chapter = sections[current].dataset.chapter;
+    chapterIndicator.textContent = chapter;
+
+    navDots.forEach((d, i) => d.classList.toggle('active', i === current));
+}
+
+// Reveal lines on scroll
+function updateRevealLines() {
+    document.querySelectorAll('.reveal-line').forEach(line => {
+        const rect = line.getBoundingClientRect();
+        if (rect.top < H * 0.85) {
+            line.classList.add('visible');
+        }
+    });
+}
+
+// Strikethrough list
+const strikeList = document.getElementById('strikeList');
+function updateStrikeList() {
+    const rect = strikeList.getBoundingClientRect();
+    if (rect.top < H * 0.6) {
+        const items = strikeList.querySelectorAll('li:not(.kept)');
+        items.forEach((item, i) => {
+            setTimeout(() => item.classList.add('struck'), i * 300);
+        });
+    }
+}
+
+// Essential items
+function updateEssential() {
+    document.querySelectorAll('.essential-item').forEach((item, i) => {
+        const rect = item.getBoundingClientRect();
+        if (rect.top < H * 0.8) {
+            setTimeout(() => item.classList.add('visible'), i * 200);
+        }
+    });
+}
+
+// MOEBE quote
+const moebeQuote = document.getElementById('moebeQuote');
+const moebeWords = moebeQuote.querySelectorAll('.word');
+const moebeSource = document.getElementById('moebeSource');
+
+function updateMoebeQuote() {
+    const rect = moebeQuote.getBoundingClientRect();
+    const sectionProgress = 1 - (rect.top / (H * 0.5));
+    const progress = Math.max(0, Math.min(1, sectionProgress));
+    const litCount = Math.floor(progress * moebeWords.length * 1.5);
+
+    moebeWords.forEach((w, i) => w.classList.toggle('lit', i < litCount));
+
+    if (progress > 0.8) {
+        moebeSource.classList.add('visible');
+    }
+}
+
+// Fit columns
+function updateFit() {
+    const fitMoebe = document.getElementById('fitMoebe');
+    const fitJan = document.getElementById('fitJan');
+
+    [fitMoebe, fitJan].forEach((col, i) => {
+        const rect = col.getBoundingClientRect();
+        if (rect.top < H * 0.75) {
+            setTimeout(() => col.classList.add('visible'), i * 200);
+        }
+    });
+}
+
+// Experience items
+function updateExperience() {
+    document.querySelectorAll('.exp-item').forEach((item, i) => {
+        const rect = item.getBoundingClientRect();
+        if (rect.top < H * 0.85) {
+            setTimeout(() => item.classList.add('visible'), i * 100);
+        }
+    });
+}
+
+// Noise layer fade
+function updateNoise() {
+    const prologueRect = document.querySelector('.prologue').getBoundingClientRect();
+    const fade = Math.max(0, 1 - Math.abs(prologueRect.top) / H);
+    noiseLayer.style.opacity = 0.15 * fade;
+}
+
+// Nav dots click
+navDots.forEach(dot => {
+    dot.addEventListener('click', () => {
+        const idx = parseInt(dot.dataset.section);
+        sections[idx].scrollIntoView({ behavior: 'smooth' });
+    });
+});
+
+// Scroll handler
+window.addEventListener('scroll', () => {
+    scrollY = window.scrollY;
+    updateProgress();
+    updateChapter();
+    updateRevealLines();
+    updateStrikeList();
+    updateEssential();
+    updateMoebeQuote();
+    updateFit();
+    updateExperience();
+    updateNoise();
+});
+
+// Init
+animatePrologue();
+</script>
+
+</body>
+</html>
